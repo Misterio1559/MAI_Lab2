@@ -1,0 +1,29 @@
+[project]
+name = "streamstats"
+version = "0.1.0"
+description = "Потоковый анализатор логов"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["calculator", "converter", "cli"]
+dependencies = []
+
+# ---------------------------------------------------------------------------
+# Настройки setuptools для src-layout
+# ---------------------------------------------------------------------------
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------------------
+# Настройки pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["src/streamstats"]
