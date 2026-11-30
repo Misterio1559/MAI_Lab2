@@ -22,41 +22,49 @@ def parse(files: list[str], form: str, skip_invalid: bool) -> list:
 
     if form == 'jsonl':
         for i in files:
+            count = 0
             with open(i, 'r', encoding='UTF-8') as file:
                 for line in file:
+                    count += 1
                     try:
 
                         data = json.loads(line)
 
                         logs.append(check_row(data))
 
-                    except (ValueError, json.decoder.JSONDecodeError, Exception) as e:
+                    except (ValueError, json.decoder.JSONDecodeError, StreamFormatError, Exception) as e:
                         if skip_invalid:
                             RESULT['SKIPPED'] += 1
-                            print("WARNING ОШИБКА ЧТЕНИЯ: " + line)
+                            print(f"WARNING ОШИБКА ЧТЕНИЯ. Файл: {i}. Строка: {count}: " + line)
                         else:
                             if ValueError == type(e):
-                                raise StreamTimeError("Неверный формат времени")
+                                raise StreamTimeError(f"Неверный формат времени. Файл: {i}. Строка: {count}")
                             if json.decoder.JSONDecodeError == type(e):
-                                raise FileFormatError("Неверный формат файла")
+                                raise FileFormatError(f"Неверный формат файла. Файл: {i}. Строка: {count}")
+                            if isinstance(StreamFormatError, type(e)):
+                                StreamFormatError(f"Неверный формат строки. Файл: {i}. Строка: {count}")
                             else:
-                                raise
+                                raise Exception(f"Файл: {i}. Строка: {count}")
 
     elif form == 'csv':
         for i in files:
             with open(i, 'r', newline='', encoding='UTF-8') as file:
                 reader = csv.DictReader(file)
+                count = 0
                 for data in reader:
+                    count += 1
                     try:
                         logs.append(check_row(data))
                     except (ValueError, StreamEventError, StreamStatsError,
-                            UnicodeDecodeError) as e:
+                            UnicodeDecodeError, StreamFormatError, Exception) as e:
                         if skip_invalid:
                             RESULT['SKIPPED'] += 1
                             # Вывести предупреждение в лог
                         else:
                             if isinstance(ValueError, type(e)):
-                                raise StreamTimeError("Неверный формат времени")
+                                raise StreamTimeError(f"Неверный формат времени. Файл: {i}. Строка: {count}")
+                            if isinstance(StreamFormatError, type(e)):
+                                StreamFormatError(f"Неверный формат строки. Файл: {i}. Строка: {count}")
                             raise
     else:
         raise FileFormatError("Неподдерживаемый формат файла")
@@ -78,4 +86,4 @@ def check_row(row: dict[str, str]) -> list:
 
         return [date, row['level'], row['source']]
     else:
-        raise StreamFormatError("Неверный формат строки")
+        raise StreamFormatError(f"Неверный формат строки.")

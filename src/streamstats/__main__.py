@@ -30,9 +30,9 @@ def main():
             exit(0)
         except (FileFormatError, FileNameError, StreamFormatError, StreamEventError, StreamStatsError, json.JSONDecodeError, UnicodeDecodeError, Exception)  as e:
             if isinstance(e, ValueError):
-                print("Ошибка представления времени")
+                print("Ошибка представления времени.", e)
             elif isinstance(e, UnicodeDecodeError):
-                print("Ошибка декодирования")
+                print("Ошибка декодирования.", e)
             else:
                 print(e)
                 exit(2)
